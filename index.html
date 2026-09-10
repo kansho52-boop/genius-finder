@@ -1012,6 +1012,12 @@ const APP_VERSION = '0.2.0';
 const PROMPT_VERSION = '2026-09-03';
 const MODEL_VERSION = 'claude-sonnet-4-5';
 const USER_ID_STORAGE = 'geniusFinderUserId';
+// 案内URLの末尾 ?src=xxx で配布経路を識別する(例: ?src=tib, ?src=internal)。
+// ページ読み込み時に一度だけ読み取り、セッション作成時にそのまま記録する。
+const TRAFFIC_SOURCE = (() => {
+  try { return new URLSearchParams(location.search).get('src') || null; }
+  catch (e) { return null; }
+})();
 
 // テーブルへの書き込み。ネットワーク不調等で失敗しても体験は止めない（記録できなかっただけにする）。
 async function dbInsert(table, row) {
@@ -1257,7 +1263,8 @@ function goToArtSelect() {
     user_id: state.userId,
     app_version: APP_VERSION,
     prompt_version: PROMPT_VERSION,
-    model_version: MODEL_VERSION
+    model_version: MODEL_VERSION,
+    traffic_source: TRAFFIC_SOURCE
   });
   renderArtGrid();
   showScreen('screen-art');
